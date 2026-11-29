@@ -675,7 +675,7 @@ return`<div onclick="event.stopPropagation()">${stmtH(c,l0,0,{k:'stm_'+c.id,cls:
 /* ===== نهاية كشف الحساب ===== */
 function render(){if(!ME.id)return;document.body.classList.remove('login');
 const a=SI(),cs=SC(),tin=a.filter(i=>i.on!==false).reduce((x,i)=>x+i.amt,0),tob=cs.reduce((x,c)=>x+c.alloc,0);
-$('#nav').innerHTML=`<div class="brand"><span class="lg">💼</span>ميزانيتي</div><button class="nvt ls" onclick="tgNav()">إخفاء ▸</button>`+TABS.map(([k,ic,v])=>`<button class="i ${k==tab?'on':''}" onclick="go('${k}')"><span>${ic}</span><span class="lf">${v}</span><span class="ls">${SH[k]}</span>${k=='set'&&needClose()?'<i class="dot"></i>':''}</button>`).join('')+`<div class="me"><b>${E(ME.name)}</b><div class="sub">${E(ME.email)}</div><div class="ver"><span class="lf">نسخة 9.1 · بداية الدورة</span><span class="ls">نسخة 9.1</span></div><button class="out" onclick="doOut()"><span class="lf">تسجيل الخروج</span><span class="ls">خروج</span></button></div>`;
+$('#nav').innerHTML=`<div class="brand"><span class="lg">💼</span>ميزانيتي</div><button class="nvt ls" onclick="tgNav()">إخفاء ▸</button>`+TABS.map(([k,ic,v])=>`<button class="i ${k==tab?'on':''}" onclick="go('${k}')"><span>${ic}</span><span class="lf">${v}</span><span class="ls">${SH[k]}</span>${k=='set'&&needClose()?'<i class="dot"></i>':''}</button>`).join('')+`<div class="me"><b>${E(ME.name)}</b><div class="sub">${E(ME.email)}</div><div class="ver"><span class="lf">نسخة 9.2 · الدورات الماضية</span><span class="ls">نسخة 9.2</span></div><button class="out" onclick="doOut()"><span class="lf">تسجيل الخروج</span><span class="ls">خروج</span></button></div>`;
 let h=`<div class="bar"><div class="mon"><button onclick="askMv(-1)">›</button><span>📅 ${lab(cy)}</span><button onclick="askMv(1)">‹</button></div>${cy.getTime()!=curC().getTime()?'<button class="btn g" style="padding:6px 12px" onclick="cy=curC();render()">الدورة الحالية</button>':''}${cy.getTime()==curC().getTime()&&newCyOk()?'<button class="btn r" style="padding:6px 12px" onclick="goNewCycle()">⏭️ الانتقال للشهر الجديد</button>':''}<span class="sub">دورة ${rng(cy)} · آخر مزامنة ${sync?sync.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}):'—'}</span></div>`;
 if(tab!='set')h+=cbanner();if(!S.cats.length&&!S.inc.length&&srv.cats&&srv.inc&&!(tab=='set'&&(setSub=='log'||setSub=='bak')))h+=`<div class="card" style="margin-bottom:14px"><h3>لا توجد بيانات بعد</h3><p>حمّل الدخل والمخصصات المبدئية ثم عدّلها كما تشاء.</p><button class="btn" onclick="seed()">تحميل البيانات الأولية</button></div>`;
 const fre=SI().filter(i=>i.on!==false).reduce((a,i)=>{const r=srcCalc(i.id);return a+(r&&r.left>0?r.left:0)},0),top=`<div class="k3 k4"><div class="k kb"><div><small>إجمالي الرواتب</small><b>${R(tin)}</b></div><div class="em">👥</div></div><div class="k kr"><div><small>إجمالي الالتزامات</small><b>${R(tob)}</b></div><div class="em">👛</div></div><div class="k ${tin-tob<0?'kr':'kg'}"><div><small>المتبقي الإجمالي</small><b>${R(tin-tob)}</b></div><div class="em">📊</div></div><div class="k kg"><div><small>الرصيد الحر</small><b>${R(fre)}</b></div><div class="em">💎</div></div></div>`,g3=`<div class="g3">${salT(a)}${oblT(cs)}${donut(cs,tob)}</div>`;
@@ -721,25 +721,34 @@ function showImg(u,t){closePick();const w=document.createElement('div');w.id='pk
 const newCyOk=()=>today()>=ymd(new Date(cy.getFullYear(),cy.getMonth()+1,25));
 var _cyBusy=false;
 async function goNewCycle(){if(_cyBusy)return;_cyBusy=true;try{const n=new Date(cy.getFullYear(),cy.getMonth()+1,28);if(!await cfm('الانتقال للشهر الجديد؟\nستصبح دورة '+lab(n)+' هي الدورة الحالية عند الجميع، ويبدأ تسجيلها من اليوم ('+today()+').\nتقدر ترجع للدورة السابقة من الإعدادات.'))return;if(await save('settings','cur',{key:cyKey(n),cuts:{...cyCuts(),[cyKey(n)]:today()}},'تغيير الدورة الحالية','الدورة الحالية',lab(cy),lab(n))){cy=n;render()}}finally{_cyBusy=false}}
-function setT(){const subs=[['cur','📅','الدورة الحالية'],['arch','🔒','الإقفال'],['bak','💾','النسخ'],['log','🕘','السجل']];
+function setT(){const subs=[['cur','📅','الدورة الحالية'],['past','🗂️','الدورات الماضية'],['arch','🔒','الإقفال'],['bak','💾','النسخ'],['log','🕘','السجل']];
 const h='<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">'+subs.map(([k,ic,t])=>'<button type="button" class="btn'+(k==setSub?'':' g')+'" style="padding:7px 12px;font-size:13px" onclick="setGo(\''+k+'\')">'+ic+' '+t+(k=='arch'&&needClose()?' <span style="color:#d64045">●</span>':'')+'</button>').join('')+'</div>';
-return h+(setSub=='arch'?archT():setSub=='bak'?bakT():setSub=='log'?logT():curSetT())}
+return h+(setSub=='arch'?archT():setSub=='past'?pastT():setSub=='bak'?bakT():setSub=='log'?logT():curSetT())}
 function curSetT(){const c=curC(),has=!!curK();return '<div class="card"><div class="ch"><h3>📅 الدورة الحالية</h3></div><div style="padding:6px 0"><b style="font-size:20px">'+E(lab(c))+'</b><div class="sub">'+E(rng(c))+'</div>'+(cyCuts()[cyKey(c)]?'<div class="sub">بدأ تسجيلها من '+E(cyCuts()[cyKey(c)])+'</div>':'')+'</div>'+(has?'':'<div style="background:#fdf3dc;border-radius:10px;padding:10px;margin:8px 0">⚠️ لم تُحدَّد بعد، وتُحسب الآن حسب تاريخ اليوم. اختر الدورة لتثبيتها.</div>')+'<p class="sub">لا تنتقل الدورة من نفسها. من يوم 25 يظهر زر «الانتقال للشهر الجديد» عند اسم الدورة، وهنا تقدر تحدد الدورة الحالية بنفسك.</p><button class="btn" onclick="openCurPick()">📅 تحديد الدورة الحالية</button></div>'}
 function openCurPick(){closePick();const c=curC(),w=document.createElement('div');w.id='pkw';w.onclick=e=>{if(e.target==w)closePick()};
 let rows='';for(let i=2;i>=-6;i--){const d=new Date(c.getFullYear(),c.getMonth()+i,28),on=d.getTime()==c.getTime();rows+='<button type="button" class="pko'+(on?' on':'')+'" onclick="pickCur(\''+cyKey(d)+'\')"><span class="pkn">📅 '+E(lab(d))+'</span><span class="pkt">'+(on?'✓':'')+'</span></button>'}
 w.innerHTML='<div class="pks"><div class="pkh"><b>تحديد الدورة الحالية</b><button type="button" onclick="closePick()">✕</button></div>'+rows+'</div>';document.body.appendChild(w);requestAnimationFrame(()=>w.classList.add('on'))}
 function cutsFor(k){const o={...cyCuts()},kd=cyOf(k),cu=curK()?cyOf(curK()):null;Object.keys(o).forEach(x=>{if(/^c\d{6}$/.test(x)&&cyOf(x)>kd)delete o[x]});if(cu&&kd>cu&&!o[k])o[k]=today();return o}
 async function pickCur(k){closePick();const d=cyOf(k);if(d.getTime()==curC().getTime())return;if(!await cfm('تحديد الدورة الحالية؟\nستصبح دورة '+lab(d)+' ('+rng(d)+') هي الدورة الحالية عند الجميع.'))return;if(await save('settings','cur',{key:k,cuts:cutsFor(k)},'تغيير الدورة الحالية','الدورة الحالية',lab(curC()),lab(d))){cy=d;render()}}
-function sumCard(){return '<div class="card" style="margin-top:14px"><div class="ch"><h3>📊 ملخص الدورة</h3></div><p class="sub">صورة للمشاركة: كم صرف كل شخص، وما للدفتر وما لسداد الالتزامات، وأكثر ما استهلكه.</p><button class="btn" onclick="openSumPick()">📊 إصدار ملخص بصورة</button></div>'}
-function openSumPick(){closePick();const ps=rep(cy).filter(q=>q.total>0),w=document.createElement('div');w.id='pkw';w.onclick=e=>{if(e.target==w)closePick()};
-const op=(k,t,s)=>'<button type="button" class="pko" onclick="sumImg(\''+k+'\')"><span class="pkn">'+t+'</span><span class="pkt">'+s+'</span></button>';
-w.innerHTML='<div class="pks"><div class="pkh"><b>ملخص '+E(lab(cy))+'</b><button type="button" onclick="closePick()">✕</button></div>'+op('*','🌐 الملخص العام',N(ps.reduce((a,q)=>a+q.total,0)))+['عبدالعزيز','ريان'].map(n=>{const q=ps.find(z=>z.who==n);return op(n,'👤 '+n,q?N(q.total):'0')}).join('')+'</div>';
+var pastSel='';
+function pastKeys(){const cu=curC().getTime(),m={},add=d=>{if(d&&d.getTime()<cu)m[cyKey(d)]=d};S.exp.forEach(e=>e.date&&add(ck(e.date)));S.pay.forEach(e=>e.date&&add(ck(e.date)));(S.closed||[]).forEach(c=>{try{add(cyOf(c.key||c.id))}catch(x){}});return Object.values(m).sort((a,b)=>b-a)}
+function pastT(){const ks=pastKeys(),sel=pastSel&&ks.find(d=>cyKey(d)==pastSel),h='<div class="card"><div class="ch"><h3>🗂️ ملخص الدورات الماضية</h3></div><p class="sub">اختر دورة سابقة، ثم أصدر ملخصها بصورة.</p>';
+if(!ks.length)return h+'<div class="sub">لا توجد دورات سابقة بعد.</div></div>';
+return h+'<button class="btn g" onclick="openPastPick()">📅 '+(sel?E(lab(sel)):'اختيار الدورة')+'</button></div>'+(sel?sumCard(cyKey(sel)):'')}
+function openPastPick(){closePick();const ks=pastKeys(),w=document.createElement('div');w.id='pkw';w.onclick=e=>{if(e.target==w)closePick()};
+const rows=ks.map(d=>{const t=rep(d).reduce((a,q)=>a+q.total,0);return '<button type="button" class="pko'+(cyKey(d)==pastSel?' on':'')+'" onclick="pickPast(\''+cyKey(d)+'\')"><span class="pkn">📅 '+E(lab(d))+'</span><span class="pkt">'+N(t)+'</span></button>'}).join('');
+w.innerHTML='<div class="pks"><div class="pkh"><b>الدورات الماضية</b><button type="button" onclick="closePick()">✕</button></div>'+rows+'</div>';document.body.appendChild(w);requestAnimationFrame(()=>w.classList.add('on'))}
+function pickPast(k){closePick();pastSel=k;render()}
+function sumCard(kc){const C=kc?cyOf(kc):null;return '<div class="card" style="margin-top:14px"><div class="ch"><h3>📊 ملخص '+(C?E(lab(C)):'الدورة')+'</h3></div><p class="sub">'+(C?E(rng(C))+' · ':'')+'صورة للمشاركة: كم صرف كل شخص، وما للدفتر وما لسداد الالتزامات، وأكثر ما استهلكه.</p><button class="btn" onclick="openSumPick(\''+(kc||'')+'\')">📊 إصدار ملخص بصورة</button></div>'}
+function openSumPick(kc){closePick();const C=kc?cyOf(kc):cy,ps=rep(C).filter(q=>q.total>0),w=document.createElement('div');w.id='pkw';w.onclick=e=>{if(e.target==w)closePick()};
+const op=(k,t,s)=>'<button type="button" class="pko" onclick="sumImg(\''+k+'\',\''+(kc||'')+'\')"><span class="pkn">'+t+'</span><span class="pkt">'+s+'</span></button>';
+w.innerHTML='<div class="pks"><div class="pkh"><b>ملخص '+E(lab(C))+'</b><button type="button" onclick="closePick()">✕</button></div>'+op('*','🌐 الملخص العام',N(ps.reduce((a,q)=>a+q.total,0)))+['عبدالعزيز','ريان'].map(n=>{const q=ps.find(z=>z.who==n);return op(n,'👤 '+n,q?N(q.total):'0')}).join('')+'</div>';
 document.body.appendChild(w);requestAnimationFrame(()=>w.classList.add('on'))}
-function sumImg(k){closePick();
-const all=rep(cy),ps=all.filter(q=>q.total>0),gen=k=='*';let q;
+function sumImg(k,kc){closePick();const C=kc?cyOf(kc):cy;
+const all=rep(C),ps=all.filter(q=>q.total>0),gen=k=='*';let q;
 if(gen){const cm={};ps.forEach(p=>p.cats.forEach(c=>{cm[c.name]=(cm[c.name]||0)+c.amt}));q={who:'الملخص العام',led:ps.reduce((a,p)=>a+p.led,0),pay:ps.reduce((a,p)=>a+p.pay,0),cats:Object.entries(cm).map(([name,amt])=>({name,amt})).sort((a,b)=>b.amt-a.amt)};q.total=q.led+q.pay}else q=all.find(p=>p.who==k);
 if(!q||!q.total)return toast('لا توجد مصروفات في هذه الدورة',0);
-const ex=S.exp.filter(e=>e.st=='ok'&&!e.fuel&&ck(e.date).getTime()==cy.getTime()),mine=gen?ex.map(e=>({e,a:e.amt})):ex.filter(e=>elw(e).includes(k)).map(e=>({e,a:esh(e)})),dm={};
+const ex=S.exp.filter(e=>e.st=='ok'&&!e.fuel&&ck(e.date).getTime()==C.getTime()),mine=gen?ex.map(e=>({e,a:e.amt})):ex.filter(e=>elw(e).includes(k)).map(e=>({e,a:esh(e)})),dm={};
 mine.forEach(z=>{dm[z.e.date]=(dm[z.e.date]||0)+z.a});
 const bd=Object.entries(dm).sort((a,b)=>b[1]-a[1])[0],bg=mine.slice().sort((a,b)=>b.a-a.a)[0],hl=[];
 if(bd){const dd=new Date(bd[0]+'T12:00:00');hl.push('📅 أكثر يوم صرفًا: '+dd.toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{weekday:'long',day:'numeric',month:'short'})+' · '+N2(bd[1])+' ريال')}
@@ -751,8 +760,8 @@ fit=(t,w,f)=>{x.font=f;t=String(t);if(x.measureText(t).width<=w)return t;while(t
 let y;
 if(!gen){
 x.fillStyle='#eaf2ff';x.fillRect(0,0,W,158);
-T('ميزانيتي',R,52,F(20,1),'#2f5fd0');T(rng(cy),P,52,F(16),'#4a5878','left');
-T('ملخص '+q.who,R,106,F(38,1),'#1d2b4a');T(lab(cy),R,138,F(17),'#4a5878');
+T('ميزانيتي',R,52,F(20,1),'#2f5fd0');T(rng(C),P,52,F(16),'#4a5878','left');
+T('ملخص '+q.who,R,106,F(38,1),'#1d2b4a');T(lab(C),R,138,F(17),'#4a5878');
 y=190;const tw=(IW-14)/2;
 [['📒 الدفتر',q.led,R],['🧾 سداد الالتزامات',q.pay,R-tw-14]].forEach(b=>{x.fillStyle='#f4f6fb';rr(b[2]-tw,y,tw,100,16);x.fill();T(b[0],b[2]-tw/2,y+34,F(17),'#6b7794','center');T(N2(b[1]),b[2]-tw/2,y+78,F(30,1),'#1d2b4a','center')});
 y+=134;
@@ -763,7 +772,7 @@ const cs=q.cats.slice(0,6);
 if(!cs.length){T('لا توجد مصروفات دفتر في هذه الدورة',W/2,y+40,F(16),'#6b7794','center');y+=70}
 else{cs.forEach((c,i)=>{const r0=i%2?R-tw-14:R,yy=y+Math.floor(i/2)*74;x.strokeStyle='#e6e9f0';x.lineWidth=2;rr(r0-tw,yy,tw,62,16);x.stroke();T(eci(c.name),r0-14,yy+40,F(26),'#1d2b4a');T(fit(c.name,160,F(19,1)),r0-56,yy+39,F(19,1),'#1d2b4a');T(N2(c.amt),r0-tw+16,yy+39,F(19),'#6b7794','left')});y+=Math.ceil(cs.length/2)*74+10}
 }else{
-T('ميزانيتي',W/2,58,F(18,1),'#6b7794','center');T('الملخص العام',W/2,106,F(38,1),'#1d2b4a','center');T(rng(cy)+' · '+lab(cy),W/2,138,F(17),'#6b7794','center');
+T('ميزانيتي',W/2,58,F(18,1),'#6b7794','center');T('الملخص العام',W/2,106,F(38,1),'#1d2b4a','center');T(rng(C)+' · '+lab(C),W/2,138,F(17),'#6b7794','center');
 const dcx=W/2,dcy=290,dr=92,PC=['#1f9d63','#d98a1a','#6b7794','#7a5fd0'];
 x.lineWidth=36;x.strokeStyle='#eef1f6';x.beginPath();x.arc(dcx,dcy,dr,0,Math.PI*2);x.stroke();
 let a0=-Math.PI/2;ps.forEach((p,i)=>{const a1=a0+p.total/q.total*Math.PI*2;x.strokeStyle=PC[i%PC.length];x.beginPath();x.arc(dcx,dcy,dr,a0,a1);x.stroke();a0=a1});
