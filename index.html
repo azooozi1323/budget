@@ -202,7 +202,7 @@ const canCyc=()=>!!ME.admin||perms().rayanCyc===true,canInv=()=>!!ME.admin||perm
 const PRM=[['rayanCyc','الانتقال للشهر الجديد','ومعه تحديد الدورة الحالية'],['rayanInv','إنهاء فاتورة الاستراحة','ومعه إلغاء إنهاء آخر فاتورة']];
 const setPerms=ch=>{const{id,...o}=perms();return{...o,...ch}};
 let PB=false;async function setPrm(k){if(!ME.admin||PB)return;const p=PRM.find(x=>x[0]==k),o=perms()[k]===true;PB=true;try{await settle(save('settings','perms',setPerms({[k]:!o}),'تعديل صلاحية',p[1]+' لريان',o?'مسموح':'غير مسموح',!o?'مسموح':'غير مسموح'))}finally{PB=false}}
-const permT=()=>ME.admin?'<div class="card"><div class="ch"><h3>🔐 صلاحيات ريان</h3></div>'+PRM.map(([k,t,d])=>{const on=perms()[k]===true;return'<button type="button" class="prm" role="switch" aria-checked="'+on+'" onclick="setPrm(\''+k+'\')"><span><b>'+t+'</b><small>'+d+'</small></span><em>'+(on?'مسموح':'غير مسموح')+'</em><i></i></button>'}).join('')+'</div>':'';
+const permT=()=>ME.admin?'<div class="card" style="margin-top:14px"><div class="ch"><h3>🔐 صلاحيات ريان</h3></div>'+PRM.map(([k,t,d])=>{const on=perms()[k]===true;return'<button type="button" class="prm" role="switch" aria-checked="'+on+'" onclick="setPrm(\''+k+'\')"><span><b>'+t+'</b><small>'+d+'</small></span><em>'+(on?'مسموح':'غير مسموح')+'</em><i></i></button>'}).join('')+'</div>':'';
 const canClose=()=>ME.admin||(ME.name=='ريان'&&perms().rayanClose===true);
 const vers=k=>S.closed.filter(x=>(x.key||x.id)==k).sort((a,b)=>(b.ver||1)-(a.ver||1));
 const isClosed=d=>vers(cyKey(d)).length>0;
